@@ -21,7 +21,7 @@ export const GRAPHIC_EQUALISER_FACES: InsertFace[] = [1, 2, 3].map((instance) =>
 
 /** The graphic equaliser rack (`GEQ`) under the LOUDSPEAKERS, a tab of its own: in APK.audio a tab holds two racks,
  *  and the zones' bay takes its whole height. Why: src/app.ts mounts it beside the zones' view in the same unit. */
-export class GeqRackView {
+export class GraphicEqualiserRackView {
   /** `before`: faces at the left of the equalizers, 1 module wide in all (the signal goes left to right). */
   constructor(private element: HTMLElement, private before: InsertFace[] = []) {}
 
