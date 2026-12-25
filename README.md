@@ -6,11 +6,13 @@
 | **M402G Graphic Equalizer** | 31 BANDS OF EQUALIZER | [#loudspeakers-2](https://xtm.wbsps.ca/#loudspeakers-2) | new; from [M402](https://github.com/WardBeckSystems/MODULES.FILTERS.M402-Equalizer) | [wbs-graphic-eq](https://github.com/WardBeckSystems/M402G-Graphic-EQ.WBSps.ca/tree/main/rust/src) |
 <!-- /made:top -->
 
-The **M402G Graphic Equalizer** of the Ward-Beck XTM (MONITORING → LOUDSPEAKERS, the GEQ bucket under the PA zones, after the M417 Ambient Compensator;
-three modules wide): 31 faders on the ISO third-octave centres, 20 Hz … 20 kHz, ±12 dB each. An insert on any flow
-(1 … 64 channels), run by the [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap). From the
-DSP Modules Audit of 2026-12-13 (2026\|59), issue
-[XTM.WBSps.ca#126](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/126) (was GEQ-31).
+The **M402G Graphic Equalizer** is a module of the Ward-Beck XTM (MONITORING → LOUDSPEAKERS, the GEQ bucket under the PA (Public Address) zones).
+
+- It has 31 faders on the ISO (International Organization for Standardization) third-octave centres, 20 Hz … 20 kHz, ±12 dB each.
+- It is an insert on any flow of 1 … 64 channels. The [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) runs it.
+- It is three modules wide.
+- It comes from the DSP (Digital Signal Processing) Modules Audit of 2026-12-13 (2026\|59), issue
+  [XTM.WBSps.ca#126](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/126) (was GEQ-31).
 
 ## Front
 
@@ -178,16 +180,16 @@ Crate [`wbs-graphic-eq`](https://github.com/WardBeckSystems/M402G-Graphic-EQ.WBS
 | Public item | What it does |
 |---|---|
 | `const BANDS: usize = 31` | The bands: 31 third octaves. |
-| `const Q: f64 = 2.5` | The Q of every bell. |
-| `const RANGE: f64 = 12.0` | A fader's travel, dB. |
-| `fn bells_db(x: &[f64; BANDS], hz: f64) -> f64` | Gives the bells' summed analogue response at `hz` with the bells at gains `x`, dB. |
-| `fn solve_gains(g: &[f64; BANDS]) -> [f64; BANDS]` | Gives the gains to run the analogue bells at so that the response at each centre is `g` (the faders), dB. |
+| `const QUALITY_FACTOR: f64 = 2.5` | The quality factor of every bell. |
+| `const RANGE: f64 = 12.0` | A fader's travel, decibels. |
+| `fn bells_decibels(gains: &[f64; BANDS], frequency: f64) -> f64` | Gives the bells' summed analogue response at `frequency` with the bells at gains `gains`, decibels. |
+| `fn solve_gains(faders: &[f64; BANDS]) -> [f64; BANDS]` | Gives the gains to run the analogue bells at so that the response at each centre is `faders`, decibels. |
 | `struct M402G` | The M402G insert. |
-| `fn new() -> M402G` (`M402G`) | Makes the insert IN, every fader at 0 dB. |
-| `fn process(&mut self, sample_rate: u32, chans: &mut [&mut [f32]])` (`M402G`) | Runs planar audio in place (nothing while out). |
-| `fn response_db(&self, hz: f64) -> f64` (`M402G`) | Gives the magnitude of the running design at `hz`, dB. |
-| `fn settings(&self) -> Value` (`M402G`) | Gives the settings: IN, the 31 faders as `g1` … `g31` (dB), and `gains`, what the bells are solved to (read only, dB). |
-| `fn set(&mut self, c: &Map<String, Value>) -> Result<(), String>` (`M402G`) | Changes controls (`insert`, `g1` … `g31` in ±12 dB, `flat`: true sets every fader to 0; `gains` is ignored); nothing changes when one is wrong. |
+| `fn new() -> M402G` (`M402G`) | Makes the insert IN, every fader at 0 decibels. |
+| `fn process(&mut self, sample_rate: u32, channels: &mut [&mut [f32]])` (`M402G`) | Runs planar audio in place (nothing while out). |
+| `fn response_decibels(&self, frequency: f64) -> f64` (`M402G`) | Gives the magnitude of the running design at `frequency`, decibels. |
+| `fn settings(&self) -> Value` (`M402G`) | Gives the settings: IN, the 31 faders as `g1` … `g31` (decibels), and `gains`, what the bells are solved to (read only, decibels). |
+| `fn set(&mut self, changes: &Map<String, Value>) -> Result<(), String>` (`M402G`) | Changes controls (`insert`, `g1` … `g31` in ±12 decibels, `flat`: true sets every fader to 0; `gains` is ignored); nothing changes when one is wrong. |
 | `fn meters(&self) -> Value` (`M402G`) | Gives the meters: `lamp` (IN). |
 
 Insert id: `M402G`, in the list `MODULES` of [`wbs-inserts`](https://github.com/WardBeckSystems/Ward-Beck-Plugin-Core/tree/main/inserts). Each one has the same hooks there (`Dsp`): `process`, `settings`, `set`, `meters`. Its meters: `lamp`.
@@ -196,10 +198,10 @@ Insert id: `M402G`, in the list `MODULES` of [`wbs-inserts`](https://github.com/
 
 | Export | File | What it is |
 |---|---|---|
-| `const CENTRES` | [web/M402G.ts](web/M402G.ts) | The 31 centres, Hz. |
+| `const CENTRES` | [web/M402G.ts](web/M402G.ts) | The 31 centres, hertz. |
 | `m402g(id)` | [web/M402G.ts](web/M402G.ts) | Makes an M402G face with id `id`. |
-| `const GEQ_FACES` | [web/index.ts](web/index.ts) | The three M402G (3 wide each). |
-| `class GraphicEqualiserRackView` | [web/index.ts](web/index.ts) | The GEQ bucket under the LOUDSPEAKERS, a tab of its own: in APK.audio a tab holds two buckets, and the zones' bay takes its whole height. |
+| `const GRAPHIC_EQUALISER_FACES` | [web/index.ts](web/index.ts) | The three M402G (3 wide each). |
+| `class GraphicEqualiserRackView` | [web/index.ts](web/index.ts) | The graphic equaliser bucket (`GEQ`) under the LOUDSPEAKERS, a tab of its own: in APK.audio a tab holds two buckets, and the zones' bay takes its whole height. |
 
 The bucket shell of the XTM (`src/modules/insert-rack.ts`) draws the panel and puts `data-ir-mod="<id>"` and `data-ir-key="<setting>"` on each control. The settings on this face: `g1`, `g2`, `g3`, `g4`, `g5`, `g6`, `g7`, `g8`, `g9`, `g10`, `g11`, `g12`, `g13`, `g14`, `g15`, `g16`, `g17`, `g18`, `g19`, `g20`, `g21`, `g22`, `g23`, `g24`, `g25`, `g26`, `g27`, `g28`, `g29`, `g30`, `g31`, `flat`, `insert`.
 <!-- /made:hooks -->
@@ -217,17 +219,17 @@ wbs-graphic-eq = { git = "https://github.com/WardBeckSystems/M402G-Graphic-EQ.WB
 The example [rust/examples/use_it.rs](rust/examples/use_it.rs):
 
 ```rust
-//! 1 kHz up 6 dB on one channel. Run: `cargo run --example use_it`.
+//! 1 kilohertz up 6 decibels on one channel. Run: `cargo run --example use_it`.
 use serde_json::json;
 use wbs_graphic_eq::M402G;
 
 fn main() {
-    let mut eq = M402G::new();
-    eq.set(json!({"g18": 6.0}).as_object().unwrap()).unwrap(); // g1 … g31: 20 Hz … 20 kHz
-    let mut audio: Vec<f32> = (0..480).map(|i| (i as f32 * 0.1309).sin() * 0.1).collect();
-    eq.process(48000, &mut [&mut audio]);
-    assert!((eq.response_db(1000.0) - 6.0).abs() < 0.5);
-    assert_eq!(eq.settings()["g18"], 6.0);
+    let mut equaliser = M402G::new();
+    equaliser.set(json!({"g18": 6.0}).as_object().unwrap()).unwrap(); // g1 … g31: 20 hertz … 20 kilohertz
+    let mut audio: Vec<f32> = (0..480).map(|index| (index as f32 * 0.1309).sin() * 0.1).collect();
+    equaliser.process(48000, &mut [&mut audio]);
+    assert!((equaliser.response_decibels(1000.0) - 6.0).abs() < 0.5);
+    assert_eq!(equaliser.settings()["g18"], 6.0);
 }
 ```
 
@@ -281,6 +283,24 @@ the bells run at; read only, the face draws its curve from them). Ward-Beck-Plug
 
 **Face** ([`web/M402G.ts`](web/M402G.ts), [`web/index.ts`](web/index.ts)): drawn and driven by the XTM's
 `src/modules/insert-rack.ts` (`units: 3`, the panel kit's faders); its curve is the XTM shell's `src/modules/eq-curve.ts`.
+
+## MIDI 2.0
+
+The MIDI (Musical Instrument Digital Interface) 2.0 profile is a draft: [midi/README.md](midi/README.md) and
+[midi/profile.json](midi/profile.json). `tools/midi2_profiles.py` of the WBSps.ca workspace generates the two files. Do not edit them by hand.
+The profile lists the parameters of the full `racks` plugin of the Audio Tap. The parameters of this module start with `racks/m402g/`.
+
+## Install
+
+A module has no installer of its own. The DSP is part of the Audio Tap. The face is part of the XTM.
+
+1. Install the [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) from its latest release:
+   - Linux: unpack `ward-beck-audio-tap-linux.tar.gz`. Then run `bash install.sh`.
+   - macOS 14.2 or later (developer preview): unzip `ward-beck-audio-tap-macos.zip`. Then run `bash install.sh`.
+   - Windows (developer preview): unzip `ward-beck-audio-tap-dos.zip`. Then start `WARD-BECK-TAP.bat`.
+2. Open https://xtm.wbsps.ca. Allow the browser to reach devices on your network, if it asks.
+
+A release holds a change to this module only if it was built after that change.
 
 ## Licence
 

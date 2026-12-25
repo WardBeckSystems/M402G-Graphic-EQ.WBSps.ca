@@ -2,7 +2,7 @@
 
 ## Automated
 
-DSP, in [`rust/`](rust): `cargo test --release`.
+DSP, in the folder of [rust/Cargo.toml](rust/Cargo.toml): `cargo test --release`.
 
 | Test | Holds |
 |---|---|
@@ -32,3 +32,5 @@ Start the Audio Tap and open the XTM, MONITORING → LOUDSPEAKERS, the GEQ bucke
 1. On an M402G pick a zone's flow on the RECEIVER (the screw below the module); `<source>.Equalized` appears.
 2. Raise one fader: the curve rises at its centre only, to the fader's reading.
 3. Raise them all: the curve is flat at their level. FLAT: back to 0. IN off: straight through.
+
+Last test by hand: not recorded.
