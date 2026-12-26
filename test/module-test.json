@@ -2,6 +2,7 @@
   "views": [
     {"view": "loudspeakers", "tab": 2, "minModules": 3, "models": ["M402G"]}
   ],
+  "rust": {"crates": ["wbs-graphic-eq"]},
   "api": [
     {"path": "/api/racks", "keys": ["modules", "racks"]}
   ]
