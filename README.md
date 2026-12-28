@@ -1,5 +1,37 @@
 # M402G-Graphic-EQ.WBSps.ca
 
+<!-- made:blocks -->
+## Block diagrams
+
+Solid lines: audio or data. Dotted lines: side chain or control. What each block does: [BLOCKS.md](BLOCKS.md).
+
+### M402G Graphic Equalizer
+
+```mermaid
+flowchart LR
+    M402G__input(["RECEIVER"])
+    M402G__rack{{"RACK ON"}}
+    M402G__pre[/"PRE GAIN AND DRIVE"\]
+    M402G__faders[["31 FADERS"]]
+    M402G__solve[["GAIN SOLVER"]]
+    M402G__in{{"IN"}}
+    M402G__bells["31 SOLVED BELLS"]
+    M402G__post[/"DRIVE OUT AND TRIM"\]
+    M402G__output(["FILTERED FLOW"])
+    M402G__input --> M402G__rack
+    M402G__rack --> M402G__pre
+    M402G__pre --> M402G__in
+    M402G__in --> M402G__bells
+    M402G__bells --> M402G__post
+    M402G__post --> M402G__output
+    M402G__rack --> M402G__output
+    M402G__in --> M402G__post
+    M402G__faders -.-> M402G__solve
+    M402G__solve -.-> M402G__bells
+```
+
+<!-- /made:blocks -->
+
 <!-- made:top -->
 | Module | What it does | Live module | Archive document | Core code |
 |---|---|---|---|---|

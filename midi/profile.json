@@ -30,7 +30,8 @@
       "resources": [
         "ResourceList",
         "DeviceInfo",
-        "State"
+        "State",
+        "X-Blocks"
       ],
       "parameters": [
         {
@@ -320,6 +321,156 @@
           "max": 40.0,
           "step": 0.5,
           "unit": "dB"
+        }
+      ],
+      "blocks": [
+        {
+          "name": "M402G/input",
+          "label": "RECEIVER",
+          "role": "input",
+          "parameters": []
+        },
+        {
+          "name": "M402G/rack",
+          "label": "RACK ON",
+          "role": "switch",
+          "parameters": [
+            "racks/m402g/on"
+          ]
+        },
+        {
+          "name": "M402G/pre",
+          "label": "PRE GAIN AND DRIVE",
+          "role": "gain",
+          "parameters": [
+            "racks/m402g/pre_gain_db",
+            "racks/m402g/pre_drive"
+          ]
+        },
+        {
+          "name": "M402G/faders",
+          "label": "31 FADERS",
+          "role": "control",
+          "parameters": [
+            "racks/m402g/g1",
+            "racks/m402g/g2",
+            "racks/m402g/g3",
+            "racks/m402g/g4",
+            "racks/m402g/g5",
+            "racks/m402g/g6",
+            "racks/m402g/g7",
+            "racks/m402g/g8",
+            "racks/m402g/g9",
+            "racks/m402g/g10",
+            "racks/m402g/g11",
+            "racks/m402g/g12",
+            "racks/m402g/g13",
+            "racks/m402g/g14",
+            "racks/m402g/g15",
+            "racks/m402g/g16",
+            "racks/m402g/g17",
+            "racks/m402g/g18",
+            "racks/m402g/g19",
+            "racks/m402g/g20",
+            "racks/m402g/g21",
+            "racks/m402g/g22",
+            "racks/m402g/g23",
+            "racks/m402g/g24",
+            "racks/m402g/g25",
+            "racks/m402g/g26",
+            "racks/m402g/g27",
+            "racks/m402g/g28",
+            "racks/m402g/g29",
+            "racks/m402g/g30",
+            "racks/m402g/g31"
+          ]
+        },
+        {
+          "name": "M402G/solve",
+          "label": "GAIN SOLVER",
+          "role": "control",
+          "parameters": []
+        },
+        {
+          "name": "M402G/in",
+          "label": "IN",
+          "role": "switch",
+          "parameters": [
+            "racks/m402g/insert"
+          ]
+        },
+        {
+          "name": "M402G/bells",
+          "label": "31 SOLVED BELLS",
+          "role": "filter",
+          "parameters": []
+        },
+        {
+          "name": "M402G/post",
+          "label": "DRIVE OUT AND TRIM",
+          "role": "gain",
+          "parameters": [
+            "racks/m402g/out_drive",
+            "racks/m402g/out_db"
+          ]
+        },
+        {
+          "name": "M402G/output",
+          "label": "FILTERED FLOW",
+          "role": "output",
+          "parameters": []
+        }
+      ],
+      "connections": [
+        {
+          "source": "M402G/input",
+          "destination": "M402G/rack",
+          "control": false
+        },
+        {
+          "source": "M402G/rack",
+          "destination": "M402G/pre",
+          "control": false
+        },
+        {
+          "source": "M402G/pre",
+          "destination": "M402G/in",
+          "control": false
+        },
+        {
+          "source": "M402G/in",
+          "destination": "M402G/bells",
+          "control": false
+        },
+        {
+          "source": "M402G/bells",
+          "destination": "M402G/post",
+          "control": false
+        },
+        {
+          "source": "M402G/post",
+          "destination": "M402G/output",
+          "control": false
+        },
+        {
+          "source": "M402G/rack",
+          "destination": "M402G/output",
+          "control": false
+        },
+        {
+          "source": "M402G/in",
+          "destination": "M402G/post",
+          "control": false
+        },
+        {
+          "source": "M402G/faders",
+          "destination": "M402G/solve",
+          "control": true
+        },
+        {
+          "source": "M402G/solve",
+          "destination": "M402G/bells",
+          "control": true
         }
       ]
     }
