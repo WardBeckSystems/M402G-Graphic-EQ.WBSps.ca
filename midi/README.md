@@ -58,3 +58,5 @@ Blocks and connections: [BLOCKS.md](../BLOCKS.md).
 | `racks/m402g/out_drive` | number |
 | `racks/m402g/pre_drive` | number |
 | `racks/m402g/pre_gain_db` | number |
+
+A further copy of a rack module is `racks/<module>-<number>/...`, with the same parameters.
