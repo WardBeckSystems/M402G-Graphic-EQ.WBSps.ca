@@ -40,24 +40,24 @@ const frequencyName = (frequency: number) => (frequency >= 1000 ? `${frequency /
 const faders: PanelItem[] = CENTRES.flatMap((frequency, band): PanelItem[] => {
   const horizontal = FIRST_FADER + ((LAST_FADER - FIRST_FADER) * band) / (CENTRES.length - 1);
   return [
-    { kind: 'knob', key: `g${band + 1}`, label: `${frequencyName(frequency)} Hz`, at: [horizontal, MIDDLE], d: 3.6, fader: TRAVEL, min: -12, max: 12, step: 0.5, unit: 'dB',
+    { kind: 'knob', key: `g${band + 1}`, label: `${frequencyName(frequency)} Hz`, at: [horizontal, MIDDLE], diameter: 3.6, fader: TRAVEL, minimum: -12, maximum: 12, step: 0.5, unit: 'dB',
       ticks: band ? 1 : 5, scale: band ? [] : [[-12, '-12'], [-6, '-6'], [0, '0'], [6, '+6'], [12, '+12']] },
-    { kind: 'text', at: [horizontal, band % 2 ? 57.5 : 60.5], s: frequencyName(frequency), size: 1.7 },
+    { kind: 'text', at: [horizontal, band % 2 ? 57.5 : 60.5], text: frequencyName(frequency), size: 1.7 },
   ];
 });
 
 /** The M402G panel. Why: the faces are data (src/modules/insert-face.ts). */
 const PANEL: Panel = {
-  w: PANEL_WIDTH, top: 196, bottom: 20,
+  width: PANEL_WIDTH, top: 196, bottom: 20,
   items: [
-    { kind: 'html', key: 'curve', at: [PANEL_WIDTH / 2, 170], w: PANEL_WIDTH - 14 },
+    { kind: 'html', key: 'curve', at: [PANEL_WIDTH / 2, 170], width: PANEL_WIDTH - 14 },
     ...faders,
-    { kind: 'text', at: [FIRST_FADER - 8, 54.5], s: 'Hz', size: 1.9 },
-    { kind: 'push', key: 'flat', label: 'FLAT (every fader to 0)', at: [PANEL_WIDTH / 2 - 22, 36], d: 8, colour: 'white' },
-    { kind: 'text', at: [PANEL_WIDTH / 2 - 22, 29], s: 'FLAT', size: 2.2 },
+    { kind: 'text', at: [FIRST_FADER - 8, 54.5], text: 'Hz', size: 1.9 },
+    { kind: 'push', key: 'flat', label: 'FLAT (every fader to 0)', at: [PANEL_WIDTH / 2 - 22, 36], diameter: 8, colour: 'white' },
+    { kind: 'text', at: [PANEL_WIDTH / 2 - 22, 29], text: 'FLAT', size: 2.2 },
     { kind: 'led', label: 'IN', at: [PANEL_WIDTH / 2 + 22, 46], colour: 'red', meter: 'lamp' },
     { kind: 'wire', from: [PANEL_WIDTH / 2 + 22, 46], to: [PANEL_WIDTH / 2 + 22, 36] },
-    { kind: 'push', key: 'insert', label: 'IN (lit: equalising)', at: [PANEL_WIDTH / 2 + 22, 36], d: 9, colour: 'red' },
+    { kind: 'push', key: 'insert', label: 'IN (lit: equalising)', at: [PANEL_WIDTH / 2 + 22, 36], diameter: 9, colour: 'red' },
     // its short name letter over letter beside the key (user, 2026-12-13: every on key named as the M466's `EQ` / `INS`)
     keyName('GEQ', [PANEL_WIDTH / 2 + 22, 36]),
   ],
