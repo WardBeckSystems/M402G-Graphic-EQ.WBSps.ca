@@ -46,6 +46,62 @@ The **M402G Graphic Equalizer** is a module of the Ward-Beck XTM (MONITORING →
 - It comes from the DSP (Digital Signal Processing) Modules Audit of 2026-12-13 (2026\|59), issue
   [XTM.WBSps.ca#126](https://github.com/WardBeckSystems/XTM.WBSps.ca/issues/126) (was GEQ-31).
 
+## Manual
+
+<!-- made:manual -->
+The same manual is in the console: put the pointer on the module and press **?**.
+
+### M402G Graphic Equalizer
+
+#### What it is for
+
+The M402G changes the tone with 31 faders, one for each third of an octave. The faders show the shape of the change. Use it to correct a room or a loudspeaker.
+
+#### How it works
+
+The Audio Tap runs the M402G as an insert on one flow of 1 to 64 channels. The result goes into a new flow, named after the source with .Equalized at the end; the source flow does not change. Each fader works around the frequency below it. The module works out the filters so that the result passes through the fader positions.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **RECEIVER** | In the drawer under the bottom screw. Selects the flow that the module takes. The drawer also shows the name of the output flow, which ends in .Equalized, and the level bars. The IN bars are above and the OUT bars are below, one bar for each channel. |
+| 2 | **Curve screen** | Shows the result of all faders together. |
+| 3 | **Faders** | 31 faders, from 20 Hz to 20 kHz. Each sets its band from −12 to +12 dB in steps of 0.5 dB. They start at 0 dB. A double-click sets one back. |
+| 4 | **FLAT** | Sets all faders to 0 dB. |
+| 5 | **IN lamp** | The red lamp lights while the module is in. |
+| 6 | **GEQ** | The red key puts the module in or out. It starts in. When it is out, the sound goes straight through. |
+
+#### How to correct the tone of a loudspeaker
+
+1. Push the bottom screw, pick the source at RECEIVER, then push the screw again.
+2. Push GEQ until the IN lamp lights.
+3. Push FLAT.
+4. Send pink noise through the module and measure the sound in the room.
+5. Pull down the fader of each frequency that is too loud.
+6. Pick the .Equalized flow at the feed of the loudspeaker.
+
+**Result:** The measured sound is even, and the curve shows the correction.
+
+#### How to find the frequency of a feedback tone
+
+1. Push FLAT.
+2. Lift one fader by 6 dB.
+3. Lower it again, then try the next fader.
+4. Pull down the fader that made the ringing louder.
+
+**Result:** The ringing stops, and only one band is lower.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| All faders jumped to 0. | Somebody pushed FLAT. | Set the faders again. The module does not keep the old positions. |
+| The output is too loud after many boosts. | Boosts beside each other raise the whole level. | Pull other faders down in place of boosts. |
+| The faders move, but the sound does not change. | You listen to the source flow, or GEQ is out. | Pick the .Equalized flow at the listener, and push GEQ until its lamp lights. |
+| The face is dark and nothing moves. | The Audio Tap does not run on this computer. | Start the Ward-Beck Audio Tap. |
+<!-- /made:manual -->
+
 ## Front
 
 <!-- made:front -->

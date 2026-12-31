@@ -1,0 +1,99 @@
+{
+  "modules": [
+    {
+      "model": "M402G",
+      "name": "Graphic Equalizer",
+      "purpose": "The M402G changes the tone with 31 faders, one for each third of an octave. The faders show the shape of the change. Use it to correct a room or a loudspeaker.",
+      "works": "The Audio Tap runs the M402G as an insert on one flow of 1 to 64 channels. The result goes into a new flow, named after the source with .Equalized at the end; the source flow does not change. Each fader works around the frequency below it. The module works out the filters so that the result passes through the fader positions.",
+      "controls": [
+        {
+          "name": "RECEIVER",
+          "does": "Selects the flow that the module takes. The drawer also shows the name of the output flow, which ends in .Equalized, and the level bars. The IN bars are above and the OUT bars are below, one bar for each channel.",
+          "where": "In the drawer under the bottom screw"
+        },
+        {
+          "name": "Curve screen",
+          "does": "Shows the result of all faders together.",
+          "match": [
+            ".geq-curve",
+            "[class*=curve]"
+          ]
+        },
+        {
+          "name": "Faders",
+          "does": "31 faders, from 20 Hz to 20 kHz. Each sets its band from −12 to +12 dB in steps of 0.5 dB. They start at 0 dB. A double-click sets one back.",
+          "match": [
+            ".ir-knob"
+          ]
+        },
+        {
+          "name": "FLAT",
+          "does": "Sets all faders to 0 dB.",
+          "match": [
+            "flat"
+          ]
+        },
+        {
+          "name": "IN lamp",
+          "does": "The red lamp lights while the module is in.",
+          "match": [
+            "[data-ir-lamp=\"lamp\"]"
+          ]
+        },
+        {
+          "name": "GEQ",
+          "does": "The red key puts the module in or out. It starts in. When it is out, the sound goes straight through.",
+          "match": [
+            "insert"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "correct the tone of a loudspeaker",
+          "steps": [
+            "Push the bottom screw, pick the source at RECEIVER, then push the screw again.",
+            "Push GEQ until the IN lamp lights.",
+            "Push FLAT.",
+            "Send pink noise through the module and measure the sound in the room.",
+            "Pull down the fader of each frequency that is too loud.",
+            "Pick the .Equalized flow at the feed of the loudspeaker."
+          ],
+          "result": "The measured sound is even, and the curve shows the correction."
+        },
+        {
+          "title": "find the frequency of a feedback tone",
+          "steps": [
+            "Push FLAT.",
+            "Lift one fader by 6 dB.",
+            "Lower it again, then try the next fader.",
+            "Pull down the fader that made the ringing louder."
+          ],
+          "result": "The ringing stops, and only one band is lower."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "All faders jumped to 0.",
+          "cause": "Somebody pushed FLAT.",
+          "remedy": "Set the faders again. The module does not keep the old positions."
+        },
+        {
+          "sign": "The output is too loud after many boosts.",
+          "cause": "Boosts beside each other raise the whole level.",
+          "remedy": "Pull other faders down in place of boosts."
+        },
+        {
+          "sign": "The faders move, but the sound does not change.",
+          "cause": "You listen to the source flow, or GEQ is out.",
+          "remedy": "Pick the .Equalized flow at the listener, and push GEQ until its lamp lights."
+        },
+        {
+          "sign": "The face is dark and nothing moves.",
+          "cause": "The Audio Tap does not run on this computer.",
+          "remedy": "Start the Ward-Beck Audio Tap."
+        }
+      ]
+    }
+  ]
+}
