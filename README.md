@@ -127,13 +127,7 @@ Hold the model number M402G for 0.6 s: the board opens.
 <!-- made:use -->
 Open the XTM at [#loudspeakers-2](https://xtm.wbsps.ca/#loudspeakers-2). The [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) must run on the same computer.
 
-1. PUSH the bottom screw.
-2. PICK the source at RECEIVER.
-3. PUSH the screw again to close it.
-4. PUSH GEQ until its lamp lights.
-5. PUSH FLAT to set all faders to 0.
-6. SET a fader to change its band.
-7. WATCH the curve follow the faders.
+The steps of each job are in the [Manual](#manual).
 <!-- /made:use -->
 
 Put it on the feed of a loudspeaker (or on any flow) at its RECEIVER, then send `<source>.Equalized` on in place of the
