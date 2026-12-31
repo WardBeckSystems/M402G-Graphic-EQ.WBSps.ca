@@ -15,7 +15,7 @@
 //! Build with it: `examples/use_it.rs`.
 
 use serde_json::{json, Map, Value};
-use wbs_filter_design::biquad::{Cascade, Coef};
+use wbs_filter_design::biquad::{Cascade, Coefficients};
 use wbs_filter_design::rbj::{self, Shape};
 pub use wbs_filter_design::THIRD_OCTAVES as CENTRES;
 
@@ -58,7 +58,7 @@ fn solve(matrix: &[[f64; BANDS]; BANDS], right_side: &[f64; BANDS]) -> [f64; BAN
 /// Gives the bells' summed analogue response at `frequency` with the bells at gains `gains`, decibels. Why: the solve
 /// and the test.
 pub fn bells_decibels(gains: &[f64; BANDS], frequency: f64) -> f64 {
-    (0..BANDS).filter(|&band| gains[band].abs() > 1e-9).map(|band| rbj::analogue_db(Shape::Bell, frequency / CENTRES[band], QUALITY_FACTOR, gains[band])).sum()
+    (0..BANDS).filter(|&band| gains[band].abs() > 1e-9).map(|band| rbj::analogue_decibels(Shape::Bell, frequency / CENTRES[band], QUALITY_FACTOR, gains[band])).sum()
 }
 
 /// Gives the interaction matrix at gains `gains`: the decibels of one bell at another band's centre per decibel of its
@@ -69,7 +69,7 @@ fn interaction(gains: &[f64; BANDS]) -> [[f64; BANDS]; BANDS] {
     for (centre, row) in matrix.iter_mut().enumerate() {
         for (band, entry) in row.iter_mut().enumerate() {
             let gain = if gains[band].abs() < 0.5 { REFERENCE_GAIN } else { gains[band] };
-            *entry = rbj::analogue_db(Shape::Bell, CENTRES[centre] / CENTRES[band], QUALITY_FACTOR, gain) / gain;
+            *entry = rbj::analogue_decibels(Shape::Bell, CENTRES[centre] / CENTRES[band], QUALITY_FACTOR, gain) / gain;
         }
     }
     matrix
@@ -107,17 +107,17 @@ pub fn solve_gains(faders: &[f64; BANDS]) -> [f64; BANDS] {
 /// so the inverse is stable). Why: the matched fit of a deep cut near Nyquist is narrow by several decibels (a −17.6
 /// decibels bell at 16 kilohertz read −3.3 decibels at 12.5 kilohertz for the prototype's −7.3), and the solve then
 /// rings between neighbours.
-fn bell(frequency: f64, gain: f64, rate: f64) -> Coef {
+fn bell(frequency: f64, gain: f64, rate: f64) -> Coefficients {
     if gain >= 0.0 {
         return rbj::section_matched(Shape::Bell, frequency, QUALITY_FACTOR, gain, rate);
     }
     let boost = rbj::section_matched(Shape::Bell, frequency, QUALITY_FACTOR, -gain, rate);
-    let leading = boost.b[0];
-    Coef { b: [1.0 / leading, boost.a[0] / leading, boost.a[1] / leading], a: [boost.b[1] / leading, boost.b[2] / leading] }
+    let leading = boost.numerator[0];
+    Coefficients { numerator: [1.0 / leading, boost.denominator[0] / leading, boost.denominator[1] / leading], denominator: [boost.numerator[1] / leading, boost.numerator[2] / leading] }
 }
 
 /// Writes the bells for gains `gains` at `rate` into `out`, giving how many. Why: the design and the digital solve.
-fn bells(gains: &[f64; BANDS], rate: f64, out: &mut [Coef; BANDS]) -> usize {
+fn bells(gains: &[f64; BANDS], rate: f64, out: &mut [Coefficients; BANDS]) -> usize {
     let mut count = 0;
     for (band, &gain) in gains.iter().enumerate() {
         if gain.abs() > 1e-9 && CENTRES[band] < 0.49 * rate {
@@ -141,7 +141,7 @@ pub struct M402G {
     running_gains: [f64; BANDS],
     rate: u32,
     cascade: Cascade,
-    scratch: [Coef; BANDS],
+    scratch: [Coefficients; BANDS],
 }
 
 impl Default for M402G {
@@ -153,7 +153,7 @@ impl Default for M402G {
 impl M402G {
     /// Makes the insert IN, every fader at 0 decibels. Why: put on a flow it changes nothing until a fader moves.
     pub fn new() -> M402G {
-        M402G { on: true, faders: [0.0; BANDS], gains: [0.0; BANDS], running_gains: [0.0; BANDS], rate: 0, cascade: Cascade::new(BANDS), scratch: [Coef::UNITY; BANDS] }
+        M402G { on: true, faders: [0.0; BANDS], gains: [0.0; BANDS], running_gains: [0.0; BANDS], rate: 0, cascade: Cascade::new(BANDS), scratch: [Coefficients::UNITY; BANDS] }
     }
 
     /// Solves the running gains at the known rate and designs the bells into the cascade (no allocation). Why: after
@@ -166,12 +166,12 @@ impl M402G {
         let rate = self.rate as f64;
         let mut gains = self.gains;
         if gains.iter().any(|gain| gain.abs() > 1e-9) {
-            let mut sections = [Coef::UNITY; BANDS];
+            let mut sections = [Coefficients::UNITY; BANDS];
             let top = CENTRES.iter().filter(|centre| **centre < 0.49 * rate).count();
             let faders: [f64; BANDS] = std::array::from_fn(|band| self.faders[band]);
             newton(&faders, &mut gains, |gains| {
                 let count = bells(gains, rate, &mut sections);
-                std::array::from_fn(|band| if band < top { wbs_filter_design::biquad::db(&sections[..count], CENTRES[band], rate) } else { faders[band] })
+                std::array::from_fn(|band| if band < top { wbs_filter_design::biquad::decibels(&sections[..count], CENTRES[band], rate) } else { faders[band] })
             });
         }
         self.running_gains = gains;
@@ -196,7 +196,7 @@ impl M402G {
         if self.rate == 0 {
             return 0.0;
         }
-        wbs_filter_design::biquad::db(self.cascade.coefs(), frequency, self.rate as f64)
+        wbs_filter_design::biquad::decibels(self.cascade.sections(), frequency, self.rate as f64)
     }
 
     /// Gives the settings: IN, the 31 faders as `g1` … `g31` (decibels), and `gains`, what the bells are solved to
@@ -346,10 +346,10 @@ mod tests {
             for &centre in CENTRES.iter().filter(|centre| **centre < 0.49 * rate) {
                 for gain in [-36.0, -12.0, -1.0, 1.0, 12.0, 36.0] {
                     let section = bell(centre, gain, rate);
-                    let (feedback_1, feedback_2) = (section.a[0], section.a[1]);
+                    let (feedback_1, feedback_2) = (section.denominator[0], section.denominator[1]);
                     assert!(feedback_2.abs() < 1.0 && feedback_1.abs() < 1.0 + feedback_2, "{centre} Hz {gain} dB at {rate}: a1 {feedback_1} a2 {feedback_2}");
-                    let want = rbj::analogue_db(Shape::Bell, 1.0, QUALITY_FACTOR, gain);
-                    assert!((section.db(centre, rate) - want).abs() < 0.01, "{centre} Hz {gain} dB at {rate}: centre {:.3}", section.db(centre, rate));
+                    let want = rbj::analogue_decibels(Shape::Bell, 1.0, QUALITY_FACTOR, gain);
+                    assert!((section.decibels(centre, rate) - want).abs() < 0.01, "{centre} Hz {gain} dB at {rate}: centre {:.3}", section.decibels(centre, rate));
                 }
             }
         }
